@@ -40,6 +40,7 @@
   .donecount { font-size: .9rem; color: #555; margin: 0 0 14px; }
   .chkwrap { margin-top: 10px; font-size: .8rem; color: #444; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .chkwrap input { width: 16px; height: 16px; cursor: pointer; accent-color: #2e7d32; }
+  .storagewarn { display: none; color: #b00020; font-size: .85rem; margin: 0 0 12px; }
 
   /* Salt page */
   .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
@@ -75,6 +76,7 @@
     <h1>Experiment No. 3 — Systematic qualitative analysis of simple inorganic salt</h1>
     <p class="subtitle">Select a salt to see its full test tables (preliminary, acid radical, basic radical — confirmatory tests included; testing stops once a group is detected). Tick a salt as <em>done</em> to mark it complete.</p>
     <p class="donecount" id="donecount"></p>
+    <p class="storagewarn" id="storagewarn">Note: your browser is blocking saved data (private/strict mode) — done marks will not persist.</p>
     <div class="grid" id="saltgrid"></div>
   </div>
   <div id="saltview" style="display:none;"></div>
@@ -374,14 +376,20 @@ function showHome() {
 }
 
 /* Build the home grid (13 salts, image-5 order), with done-checkboxes
-   persisted in localStorage */
+   persisted in localStorage. Cards are divs (role=button) because an
+   <input> nested inside a <button> is invalid HTML and browsers
+   handle it inconsistently — which broke tick persistence. */
 const DONE_KEY = "saltAnalysisDone";
+let storageBlocked = false;
 function getDone() {
-  try { return JSON.parse(localStorage.getItem(DONE_KEY)) || {}; } catch (e) { return {}; }
+  try { return JSON.parse(localStorage.getItem(DONE_KEY)) || {}; } catch (e) { storageBlocked = true; return {}; }
 }
 function setDone(i, val) {
-  const d = getDone(); d[i] = val;
-  localStorage.setItem(DONE_KEY, JSON.stringify(d));
+  try {
+    const d = getDone(); d[i] = val;
+    localStorage.setItem(DONE_KEY, JSON.stringify(d));
+  } catch (e) { storageBlocked = true; }
+  if (storageBlocked) document.getElementById("storagewarn").style.display = "block";
 }
 function refreshDoneCount() {
   const done = getDone();
@@ -391,15 +399,25 @@ function refreshDoneCount() {
 (function buildGrid() {
   const grid = document.getElementById("saltgrid");
   const done = getDone();
+  if (storageBlocked) document.getElementById("storagewarn").style.display = "block";
   SALTS.forEach(function (s, i) {
-    const card = document.createElement("button");
+    const card = document.createElement("div");
     card.className = "saltcard" + (done[i] ? " done" : "");
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
     card.innerHTML = '<span class="saltname">' + s.name + '</span><span class="tag">' + s.tag + "</span>"
       + '<span class="chkwrap"><input type="checkbox" id="chk' + i + '" ' + (done[i] ? "checked" : "") + '><label for="chk' + i + '"> Done</label></span>';
     card.addEventListener("click", function (e) {
       if (e.target.closest(".chkwrap")) return; /* checkbox clicks stay on home */
       location.hash = "salt=" + i;
       renderSalt(i);
+    });
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        location.hash = "salt=" + i;
+        renderSalt(i);
+      }
     });
     grid.appendChild(card);
     card.querySelector("input").addEventListener("change", function (e) {
