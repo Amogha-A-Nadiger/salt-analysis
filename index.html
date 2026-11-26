@@ -634,11 +634,16 @@ document.getElementById("themebtn").addEventListener("click", function () {
 /* Topbar back button */
 document.getElementById("backbtn").addEventListener("click", showHome);
 
-/* Deep link support: #salt=N */
+/* Deep link support: #salt=N. In-page anchors (#sec-*, used by the
+   quick-nav pills) must NOT trigger navigation home. */
 window.addEventListener("hashchange", function () {
   const m = location.hash.match(/^#salt=(\d+)$/);
-  if (m) renderSalt(parseInt(m[1], 10));
-  else showHome();
+  if (m) {
+    renderSalt(parseInt(m[1], 10));
+  } else if (location.hash === "" || location.hash === "#") {
+    showHome();
+  }
+  /* any other hash is an in-page anchor — let the browser scroll */
 });
 const initial = location.hash.match(/^#salt=(\d+)$/);
 if (initial) renderSalt(parseInt(initial[1], 10));
