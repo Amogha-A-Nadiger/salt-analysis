@@ -73,6 +73,18 @@
   .storagewarn{ display:none; color:#e03131; font-size:.85rem; margin:0 0 12px; }
   [data-theme="dark"] .storagewarn{ color:#ff8787; }
 
+  /* Milestone toast + confetti canvas */
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translateX(-50%); z-index:300;
+    background:linear-gradient(120deg, var(--accent), var(--accent2)); color:#fff;
+    padding:12px 24px; border-radius:12px; font-weight:600; font-size:.95rem;
+    box-shadow:var(--shadow-lg); pointer-events:none;
+    animation:toastIn .35s cubic-bezier(.2,.7,.3,1) both; transition:opacity .4s, transform .4s;
+  }
+  .toast.hide{ opacity:0; transform:translateX(-50%) translateY(14px); }
+  @keyframes toastIn{ from{ opacity:0; transform:translateX(-50%) translateY(18px); } }
+  #confettiCanvas{ position:fixed; inset:0; pointer-events:none; z-index:250; }
+
   /* ---------- Salt grid ---------- */
   .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:14px; }
   .saltcard{
@@ -604,10 +616,109 @@ function refreshDoneCount() {
       setDone(i, e.target.checked);
       card.classList.toggle("done", e.target.checked);
       refreshDoneCount();
+      if (e.target.checked) celebrate(e.target);
     });
   });
   refreshDoneCount();
 })();
+
+/* ---------------------------------------------------------------
+   Confetti + milestone celebration (no libraries, canvas overlay)
+---------------------------------------------------------------- */
+const CONFETTI_COLORS = ["#3b5bdb", "#7048e8", "#2f9e44", "#e8590c", "#d6336c", "#0d9488", "#f59f00"];
+let cfCanvas = null, cfCtx = null, cfParticles = [], cfRunning = false;
+
+function ensureConfettiCanvas() {
+  if (cfCanvas) return;
+  cfCanvas = document.createElement("canvas");
+  cfCanvas.id = "confettiCanvas";
+  document.body.appendChild(cfCanvas);
+  cfCtx = cfCanvas.getContext("2d");
+  function fit() {
+    const dpr = window.devicePixelRatio || 1;
+    cfCanvas.width = window.innerWidth * dpr;
+    cfCanvas.height = window.innerHeight * dpr;
+    cfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fit();
+  window.addEventListener("resize", fit);
+}
+
+function spawnBurst(x, y, count, power) {
+  for (let k = 0; k < count; k++) {
+    const ang = Math.random() * Math.PI * 2;
+    const speed = (2 + Math.random() * 5) * power;
+    cfParticles.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed - 3.2 * power,
+      w: 6 + Math.random() * 5, h: 4 + Math.random() * 4,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.25,
+      life: 70 + Math.random() * 45
+    });
+  }
+}
+
+function cfStep() {
+  cfCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  cfParticles = cfParticles.filter(function (p) {
+    p.vy += 0.18; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+    if (p.life <= 0 || p.y > window.innerHeight + 30) return false;
+    cfCtx.save();
+    cfCtx.globalAlpha = Math.min(1, p.life / 30);
+    cfCtx.translate(p.x, p.y); cfCtx.rotate(p.rot);
+    cfCtx.fillStyle = p.color;
+    cfCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    cfCtx.restore();
+    return true;
+  });
+  if (cfParticles.length) requestAnimationFrame(cfStep);
+  else { cfRunning = false; cfCtx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+}
+
+function confettiAt(el, count, power) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ensureConfettiCanvas();
+  const r = el.getBoundingClientRect();
+  spawnBurst(r.left + r.width / 2, r.top + r.height / 2, count, power || 1);
+  if (!cfRunning) { cfRunning = true; requestAnimationFrame(cfStep); }
+}
+
+function showToast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function () {
+    t.classList.add("hide");
+    setTimeout(function () { t.remove(); }, 450);
+  }, 2600);
+}
+
+/* Milestones: burst on every tick; toast at 4 / 7 / 10; grand finale at 13 */
+const MILESTONES = {
+  4: "Quarter of the way there!",
+  7: "Half the salts analysed!",
+  10: "Almost there \u2014 10 of 13 done!",
+  13: "All 13 salts analysed \u2014 full marks!"
+};
+function celebrate(input) {
+  confettiAt(input, 50, 1);
+  const done = getDone();
+  const n = SALTS.filter(function (s, i) { return done[i]; }).length;
+  if (MILESTONES[n]) {
+    showToast(MILESTONES[n]);
+    if (n === SALTS.length) {
+      /* Grand finale: three bursts across the top of the screen */
+      const w = window.innerWidth;
+      setTimeout(function () { spawnBurst(w * 0.2, 40, 80, 1.4); if (!cfRunning) { cfRunning = true; requestAnimationFrame(cfStep); } }, 150);
+      setTimeout(function () { spawnBurst(w * 0.5, 40, 80, 1.4); }, 350);
+      setTimeout(function () { spawnBurst(w * 0.8, 40, 80, 1.4); }, 550);
+      cfRunning = true; requestAnimationFrame(cfStep);
+    }
+  }
+}
 
 /* ---------------------------------------------------------------
    Theme: dark / light, persisted, honours system preference first
