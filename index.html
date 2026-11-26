@@ -5,82 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Salt Analysis — Experiment No. 3</title>
 <style>
-  :root {
-    --line: #3a3a3a;
-    --head-bg: #eef1f4;
-    --accent: #1c4d8f;
+  :root{
+    --bg:#f2f5fb; --card:#ffffff; --text:#1b2130; --muted:#5f6a7d; --line:#e2e7f0;
+    --accent:#3b5bdb; --accent2:#7048e8; --head:#eef2fa; --ok:#2f9e44; --warn:#e8590c;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.07);
+    --shadow-lg:0 6px 24px rgba(16,24,40,.12);
   }
-  * { box-sizing: border-box; }
-  body {
-    font-family: "Segoe UI", Calibri, Arial, sans-serif;
-    margin: 0;
-    background: #f7f8fa;
-    color: #1b1b1b;
-    line-height: 1.45;
+  [data-theme="dark"]{
+    --bg:#0e1320; --card:#161d2e; --text:#e9edf6; --muted:#98a2b8; --line:#2a3450;
+    --accent:#748ffc; --accent2:#b197fc; --head:#1d2740; --ok:#69db7c; --warn:#ffa94d;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35);
+    --shadow-lg:0 8px 30px rgba(0,0,0,.5);
   }
-  .container { max-width: 940px; margin: 0 auto; padding: 24px 16px 60px; }
-
-  h1 { font-size: 1.45rem; margin: 8px 0 2px; }
-  h2.major { font-size: 1.15rem; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); color: var(--accent); }
-  h3.sectitle { font-size: 1rem; margin: 26px 0 8px; text-decoration: underline; text-underline-offset: 3px; }
-  .subtitle { color: #555; margin: 0 0 22px; }
-
-  /* Home grid */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .saltcard {
-    background: #fff; border: 1px solid #d5d9de; border-radius: 10px;
-    padding: 16px 14px; text-align: center; cursor: pointer;
-    font-size: 1.15rem; font-weight: 600; font-family: Georgia, "Times New Roman", serif;
-    transition: box-shadow .12s, transform .12s, border-color .12s;
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; line-height:1.5; color:var(--text);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--accent2) 14%, transparent), transparent 70%),
+      radial-gradient(700px 380px at -10% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
   }
-  .saltcard:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.10); transform: translateY(-2px); }
-  .saltcard .tag { display:block; font-size: .72rem; font-weight: 400; color: #667; margin-top: 6px; font-family: "Segoe UI", sans-serif; }
-  .saltcard.done { border-color: #2e7d32; background: #f1f8f2; }
-  .saltcard.done .saltname { color: #2e7d32; text-decoration: line-through; text-decoration-thickness: 2px; }
-  .donecount { font-size: .9rem; color: #555; margin: 0 0 14px; }
-  .chkwrap { margin-top: 10px; font-size: .8rem; color: #444; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .chkwrap input { width: 16px; height: 16px; cursor: pointer; accent-color: #2e7d32; }
-  .storagewarn { display: none; color: #b00020; font-size: .85rem; margin: 0 0 12px; }
+  .container{ max-width:980px; margin:0 auto; padding:22px 18px 70px; }
 
-  /* Salt page */
-  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-  .backbtn {
-    background: #fff; border: 1px solid #c6ccd2; border-radius: 8px; padding: 7px 14px;
-    cursor: pointer; font-size: .92rem;
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
+    padding:10px 18px; border-bottom:1px solid var(--line);
+    background:color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   }
-  .backbtn:hover { border-color: var(--accent); color: var(--accent); }
-  .prelim { background: #fff; border: 1px solid #d5d9de; border-radius: 10px; padding: 14px 18px; max-width: 420px; }
-  .prelim p { margin: 4px 0; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:600; }
+  .logo{
+    width:24px; height:24px; border-radius:8px; flex:none;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .brand .sub{ font-weight:400; color:var(--muted); font-size:.85rem; }
+  .tb-spacer{ flex:1; }
+  .ghostbtn{
+    background:transparent; border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:6px 13px; font-size:.85rem; cursor:pointer; transition:.15s;
+  }
+  .ghostbtn:hover{ border-color:var(--accent); color:var(--accent); }
+  .backbtn{ display:none; }
 
-  table { width: 100%; border-collapse: collapse; background: #fff; margin: 6px 0 14px; font-size: .95rem; }
-  th, td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; text-align: left; }
-  th { background: var(--head-bg); font-weight: 600; text-align: center; }
-  td.exp { width: 27%; }
-  td.inf { width: 25%; }
+  /* ---------- Home: hero + progress ---------- */
+  .hero{ padding:34px 4px 20px; }
+  .hero h1{
+    font-size:clamp(1.5rem, 3.4vw, 2.2rem); line-height:1.2; margin:0 0 8px;
+    letter-spacing:-.02em;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{ color:var(--muted); margin:0 0 20px; max-width:640px; }
+  .progress{ display:flex; align-items:center; gap:14px; max-width:640px; }
+  .pbar{ flex:1; height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+  .pfill{
+    height:100%; width:0%; border-radius:99px; transition:width .5s cubic-bezier(.2,.7,.3,1);
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .donecount{ font-size:.88rem; color:var(--muted); white-space:nowrap; }
+  .storagewarn{ display:none; color:#e03131; font-size:.85rem; margin:0 0 12px; }
+  [data-theme="dark"] .storagewarn{ color:#ff8787; }
 
-  .note { font-size: .9rem; color: #444; font-style: italic; background: #eef1f4; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 10px 0 6px; }
+  /* ---------- Salt grid ---------- */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:14px; }
+  .saltcard{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:18px 16px 14px; cursor:pointer; position:relative;
+    box-shadow:var(--shadow); transition:transform .16s, box-shadow .16s, border-color .16s;
+    animation:pop .4s both;
+  }
+  @keyframes pop{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .saltcard:hover{ transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .saltcard:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .saltcard .num{
+    position:absolute; top:12px; right:14px; font-size:.72rem; color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .formula{
+    font-family:Georgia, "Times New Roman", serif; font-size:1.28rem; font-weight:700;
+    letter-spacing:.01em;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .chip{
+    display:inline-block; font-size:.73rem; font-weight:600; padding:3px 10px;
+    border-radius:999px; letter-spacing:.02em;
+  }
+  .saltcard.done{ border-color:var(--ok); background:color-mix(in srgb, var(--ok) 7%, var(--card)); }
+  .saltcard.done .formula{ color:var(--ok); text-decoration:line-through; text-decoration-thickness:2px; }
+  .chkwrap{
+    margin-top:13px; padding-top:11px; border-top:1px dashed var(--line);
+    display:flex; align-items:center; gap:8px; font-size:.8rem; color:var(--muted); cursor:pointer;
+  }
+  .chkwrap input{
+    appearance:none; -webkit-appearance:none; width:18px; height:18px; margin:0; flex:none;
+    border:2px solid var(--line); border-radius:6px; background:var(--card);
+    cursor:pointer; position:relative; transition:.15s;
+  }
+  .chkwrap input:checked{ background:var(--ok); border-color:var(--ok); }
+  .chkwrap input:checked::after{
+    content:""; position:absolute; left:4px; top:1px; width:5px; height:9px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .chkwrap:hover{ color:var(--text); }
 
-  .reporttable td { font-weight: 600; text-align: center; }
-  .hence { font-size: 1.05rem; }
+  /* ---------- Salt page ---------- */
+  .salt-head{ padding:26px 4px 4px; }
+  .salt-head h1{ margin:0 0 10px; font-size:clamp(1.4rem, 3vw, 1.9rem); letter-spacing:-.02em; }
+  .subtitle{ color:var(--muted); margin:0 0 18px; }
+  .crumbs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .crumbs a{
+    font-size:.78rem; text-decoration:none; color:var(--accent); font-weight:600;
+    background:color-mix(in srgb, var(--accent) 10%, transparent);
+    padding:5px 12px; border-radius:999px; transition:.15s;
+  }
+  .crumbs a:hover{ background:color-mix(in srgb, var(--accent) 20%, transparent); }
+  .crumbs .sep{ color:var(--muted); align-self:center; font-size:.8rem; }
 
-  @media print {
-    body { background: #fff; }
-    .topbar .backbtn { display: none; }
-    .saltcard, .grid { display: none; }
+  h2.major{
+    font-size:1.1rem; margin:34px 0 14px; padding-bottom:8px;
+    border-bottom:2px solid; border-image:linear-gradient(90deg, var(--accent), var(--accent2)) 1;
+    color:var(--accent); text-transform:uppercase; letter-spacing:.06em;
+  }
+  h3.sectitle{ font-size:1rem; margin:0; }
+
+  .sect{ background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin:0 0 16px; overflow:hidden; }
+  .secthead{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--head) 60%, transparent); flex-wrap:wrap; }
+  .kind{ font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; padding:3px 10px; border-radius:999px; font-weight:700; white-space:nowrap; }
+  .kind-d{ background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent); }
+  .kind-c{ background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
+
+  .twrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; background:transparent; font-size:.93rem; }
+  th, td{ padding:10px 14px; vertical-align:top; text-align:left; }
+  thead th{
+    background:var(--head); font-size:.7rem; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); text-align:left; border-bottom:1px solid var(--line); font-weight:700;
+  }
+  tbody tr + tr td, thead th{ border-top:1px solid var(--line); }
+  tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--head) 30%, transparent); }
+  td.exp{ width:26%; font-weight:600; }
+  td.inf{ width:25%; }
+  .inf-ok{ color:var(--ok); font-weight:600; }
+  .inf-pres{ color:var(--warn); font-weight:600; }
+  .inf-abs{ color:var(--muted); }
+
+  .prelim{ padding:14px 18px 16px; }
+  .prelim p{ margin:5px 0; }
+  .prelim p b{ display:inline-block; min-width:86px; color:var(--muted); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; }
+
+  .note{
+    font-size:.88rem; color:var(--muted); font-style:italic; border-radius:0 10px 10px 0;
+    border-left:4px solid var(--accent2); padding:10px 14px; margin:14px 0 6px;
+    background:color-mix(in srgb, var(--accent2) 8%, transparent);
+  }
+
+  .report{ background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin:26px 0 0; overflow:hidden; }
+  .report .secthead{ justify-content:flex-start; }
+  .reporttable{ max-width:460px; margin:14px auto 4px; }
+  .reporttable td{ text-align:center; font-weight:700; font-size:1.05rem; }
+  .hence{ text-align:center; font-size:1.06rem; padding:6px 16px 20px; margin:0; }
+  .hence strong{
+    background:linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent; font-size:1.2em;
+  }
+
+  @media print{
+    body{ background:#fff; color:#000; }
+    .topbar, .hero .progress, .saltcard, .grid, .crumbs, .ghostbtn, .storagewarn{ display:none !important; }
+    .sect, .report{ box-shadow:none; break-inside:avoid; }
+    tbody tr:nth-child(even) td{ background:#f5f5f5; }
   }
 </style>
 </head>
 <body>
-<div class="container">
+<header class="topbar">
+  <button class="backbtn ghostbtn" id="backbtn">&larr; Salts</button>
+  <div class="brand"><span class="logo"></span> Salt Analysis <span class="sub">&middot; Experiment No. 3</span></div>
+  <div class="tb-spacer"></div>
+  <button class="ghostbtn" id="themebtn">Dark</button>
+</header>
+<main class="container">
   <div id="home">
-    <h1>Experiment No. 3 — Systematic qualitative analysis of simple inorganic salt</h1>
-    <p class="subtitle">Select a salt to see its full test tables (preliminary, acid radical, basic radical — confirmatory tests included; testing stops once a group is detected). Tick a salt as <em>done</em> to mark it complete.</p>
-    <p class="donecount" id="donecount"></p>
-    <p class="storagewarn" id="storagewarn">Note: your browser is blocking saved data (private/strict mode) — done marks will not persist.</p>
+    <section class="hero">
+      <h1>Systematic Qualitative Analysis of <span class="grad">Simple Inorganic Salts</span></h1>
+      <p>Pick a salt to see its full test tables — preliminary tests, acid radical detection and confirmatory tests, then basic radical detection and confirmation. Only the tests that apply are shown; testing stops once a group is detected.</p>
+      <div class="progress">
+        <div class="pbar"><div class="pfill" id="pfill"></div></div>
+        <span class="donecount" id="donecount"></span>
+      </div>
+      <p class="storagewarn" id="storagewarn" style="margin-top:14px;">Note: your browser is blocking saved data (private/strict mode) — done marks will not persist.</p>
+    </section>
     <div class="grid" id="saltgrid"></div>
   </div>
   <div id="saltview" style="display:none;"></div>
-</div>
+</main>
 
 <script>
 "use strict";
@@ -298,11 +423,40 @@ const PRELIM = [
 ---------------------------------------------------------------- */
 function esc(s) { return s; } /* content is authored, trusted */
 
+/* Colour for each radical chip */
+const CHIP = {
+  "NH\u2084\u207A": "#64748b", "Cl\u207B": "#0d9488", "Br\u207B": "#d97706",
+  "NO\u2083\u207B": "#7c3aed", "SO\u2084\u00B2\u207B": "#2563eb", "CO\u2083\u00B2\u207B": "#ea580c",
+  "Al\u00B3\u207A": "#16a34a", "Mn\u00B2\u207A": "#db2777", "Zn\u00B2\u207A": "#0891b2",
+  "Ca\u00B2\u207A": "#dc2626", "Ba\u00B2\u207A": "#4f46e5", "Sr\u00B2\u207A": "#c026d3",
+  "Mg\u00B2\u207A": "#64748b"
+};
+function chipHTML(rad) {
+  const c = CHIP[rad] || "#64748b";
+  return '<span class="chip" style="color:' + c + ';background:' + c + '22;">' + rad + "</span>";
+}
+
+/* Kind badge from the section title */
+function badgeFor(title) {
+  if (/Confirmatory test/i.test(title) || /Silver nitrate/i.test(title)) return '<span class="kind kind-c">Confirmatory</span>';
+  const m = title.match(/(Zero|[IVX]+) group/);
+  return '<span class="kind kind-d">Detection' + (m ? " \u00B7 " + m[1] + " group" : "") + "</span>";
+}
+
+/* Colour-code an inference cell */
+function infClass(t) {
+  t = t || "";
+  if (/is confirmed/.test(t)) return "inf-ok";
+  if (/absent/i.test(t)) return "inf-abs";
+  if (/present/i.test(t)) return "inf-pres";
+  return "";
+}
+
 function sectionHTML(id) {
   const sec = S[id];
-  let h = '<h3 class="sectitle">' + esc(sec.title) + "</h3>\n";
-  h += "<table>\n";
-  h += "<tr><th>Experiment</th><th>Observation</th><th>Inference</th></tr>\n";
+  let h = '<div class="sect"><div class="secthead"><h3 class="sectitle">' + esc(sec.title) + "</h3>" + badgeFor(sec.title) + "</div>";
+  h += '<div class="twrap"><table>\n';
+  h += "<thead><tr><th>Experiment</th><th>Observation</th><th>Inference</th></tr></thead>\n<tbody>\n";
   const n = sec.rows.length;
   sec.rows.forEach(function (row, i) {
     h += "<tr>";
@@ -316,13 +470,13 @@ function sectionHTML(id) {
     h += "<td>" + esc(row.obs) + "</td>";
     /* Inference cell */
     if (sec.mergeInf) {
-      if (i === 0) h += '<td class="inf" rowspan="' + n + '">' + esc(sec.mergeInf) + "</td>";
+      if (i === 0) h += '<td class="inf ' + infClass(sec.mergeInf) + '" rowspan="' + n + '">' + esc(sec.mergeInf) + "</td>";
     } else {
-      h += "<td>" + esc(row.inf || "") + "</td>";
+      h += '<td class="inf ' + infClass(row.inf) + '">' + esc(row.inf || "") + "</td>";
     }
     h += "</tr>\n";
   });
-  h += "</table>\n";
+  h += "</tbody></table></div></div>\n";
   return h;
 }
 
@@ -335,50 +489,57 @@ function renderSalt(idx) {
   const salt = SALTS[idx];
   const v = document.getElementById("saltview");
 
-  let h = '<div class="topbar"><button class="backbtn" onclick="showHome()">&larr; Back to salt list</button></div>';
-  h += "<h1>Test tables: " + salt.name + "</h1>";
+  let h = '<div class="salt-head">';
+  h += "<h1>Salt: " + salt.name + "</h1>";
+  h += '<div class="chips">' + chipHTML(salt.report.basic) + chipHTML(salt.report.acid) + "</div>";
+  h += "</div>";
   h += '<p class="subtitle">Only the tests relevant to this salt are shown; testing stops once a group is detected.</p>';
+  h += '<nav class="crumbs"><a href="#sec-prelim">Preliminary</a><span class="sep">&rarr;</span><a href="#sec-acid">Acid radical</a><span class="sep">&rarr;</span><a href="#sec-basic">Basic radical</a><span class="sep">&rarr;</span><a href="#sec-report">Report</a></nav>';
 
   /* Preliminary tests (state/colour/solubility configured for this salt) */
   const p = PRELIM[idx];
-  h += '<div class="prelim"><h3 class="sectitle" style="margin-top:0;">Preliminary tests:</h3>';
-  h += "<p>State: " + p.state + "</p>";
-  h += "<p>Colour: " + p.colour + "</p>";
-  h += "<p>Solubility: " + p.sol + "</p></div>";
+  h += '<div class="sect" id="sec-prelim"><div class="secthead"><h3 class="sectitle">Preliminary tests:</h3><span class="kind kind-d">Observation</span></div>';
+  h += '<div class="prelim">';
+  h += "<p><b>State</b> " + p.state + "</p>";
+  h += "<p><b>Colour</b> " + p.colour + "</p>";
+  h += "<p><b>Solubility</b> " + p.sol + "</p>";
+  h += "</div></div>";
 
   /* Acid radical */
-  h += '<h2 class="major">Detection of acid radical:</h2>';
+  h += '<h2 class="major" id="sec-acid">Detection of acid radical:</h2>';
   salt.acid.forEach(function (id) { h += sectionHTML(id); });
   if (salt.acidNote) h += '<p class="note">' + NOTES[salt.acidNote] + "</p>";
 
   /* Basic radical */
-  h += '<h2 class="major">Detection of basic radical</h2>';
+  h += '<h2 class="major" id="sec-basic">Detection of basic radical</h2>';
   salt.basic.forEach(function (id) { h += sectionHTML(id); });
   if (salt.basicNote) h += '<p class="note">' + NOTES[salt.basicNote] + "</p>";
 
   /* Report */
-  h += '<h3 class="sectitle">Report: The given inorganic salt contains:</h3>';
-  h += '<table class="reporttable" style="max-width:420px;"><tr><th>Acid radical</th><th>Basic radical</th></tr>';
-  h += "<tr><td>" + salt.report.acid + "</td><td>" + salt.report.basic + "</td></tr></table>";
+  h += '<div class="report" id="sec-report"><div class="secthead"><h3 class="sectitle">Report: The given inorganic salt contains:</h3></div>';
+  h += '<table class="reporttable"><thead><tr><th>Acid radical</th><th>Basic radical</th></tr></thead>';
+  h += '<tbody><tr><td>' + salt.report.acid + "</td><td>" + salt.report.basic + "</td></tr></tbody></table>";
   h += '<p class="hence">Hence, the given salt is <strong>' + salt.name + "</strong>.</p>";
+  h += "</div>";
 
   v.innerHTML = h;
   document.getElementById("home").style.display = "none";
   v.style.display = "block";
+  document.getElementById("backbtn").style.display = "inline-block";
   window.scrollTo(0, 0);
 }
 
 function showHome() {
   document.getElementById("saltview").style.display = "none";
   document.getElementById("home").style.display = "block";
+  document.getElementById("backbtn").style.display = "none";
   location.hash = "";
   window.scrollTo(0, 0);
 }
 
-/* Build the home grid (13 salts, image-5 order), with done-checkboxes
-   persisted in localStorage. Cards are divs (role=button) because an
-   <input> nested inside a <button> is invalid HTML and browsers
-   handle it inconsistently — which broke tick persistence. */
+/* ---------------------------------------------------------------
+   Done-checkboxes persisted in localStorage
+---------------------------------------------------------------- */
 const DONE_KEY = "saltAnalysisDone";
 let storageBlocked = false;
 function getDone() {
@@ -394,8 +555,11 @@ function setDone(i, val) {
 function refreshDoneCount() {
   const done = getDone();
   const n = SALTS.filter(function (s, i) { return done[i]; }).length;
-  document.getElementById("donecount").textContent = n + " of " + SALTS.length + " salts marked done";
+  document.getElementById("donecount").textContent = n + " of " + SALTS.length + " done";
+  document.getElementById("pfill").style.width = (n / SALTS.length * 100) + "%";
 }
+
+/* Build the home grid (13 salts, image-5 order) */
 (function buildGrid() {
   const grid = document.getElementById("saltgrid");
   const done = getDone();
@@ -405,8 +569,11 @@ function refreshDoneCount() {
     card.className = "saltcard" + (done[i] ? " done" : "");
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
-    card.innerHTML = '<span class="saltname">' + s.name + '</span><span class="tag">' + s.tag + "</span>"
-      + '<span class="chkwrap"><input type="checkbox" id="chk' + i + '" ' + (done[i] ? "checked" : "") + '><label for="chk' + i + '"> Done</label></span>';
+    card.style.animationDelay = (i * 35) + "ms";
+    card.innerHTML = '<span class="num">' + (i + 1) + " / 13</span>"
+      + '<div class="formula">' + s.name + "</div>"
+      + '<div class="chips">' + chipHTML(s.report.basic) + chipHTML(s.report.acid) + "</div>"
+      + '<label class="chkwrap"><input type="checkbox" ' + (done[i] ? "checked" : "") + '><span>Done</span></label>';
     card.addEventListener("click", function (e) {
       if (e.target.closest(".chkwrap")) return; /* checkbox clicks stay on home */
       location.hash = "salt=" + i;
@@ -428,6 +595,31 @@ function refreshDoneCount() {
   });
   refreshDoneCount();
 })();
+
+/* ---------------------------------------------------------------
+   Theme: dark / light, persisted, honours system preference first
+---------------------------------------------------------------- */
+const THEME_KEY = "saltAnalysisTheme";
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("themebtn").textContent = t === "dark" ? "Light" : "Dark";
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+(function initTheme() {
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  applyTheme(t);
+})();
+document.getElementById("themebtn").addEventListener("click", function () {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(cur);
+});
+
+/* Topbar back button */
+document.getElementById("backbtn").addEventListener("click", showHome);
 
 /* Deep link support: #salt=N */
 window.addEventListener("hashchange", function () {
