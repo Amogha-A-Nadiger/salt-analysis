@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salt Analysis — Experiment No. 3</title>
+<style>
+  :root {
+    --line: #3a3a3a;
+    --head-bg: #eef1f4;
+    --accent: #1c4d8f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    margin: 0;
+    background: #f7f8fa;
+    color: #1b1b1b;
+    line-height: 1.45;
+  }
+  .container { max-width: 940px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  h1 { font-size: 1.45rem; margin: 8px 0 2px; }
+  h2.major { font-size: 1.15rem; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); color: var(--accent); }
+  h3.sectitle { font-size: 1rem; margin: 26px 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+  .subtitle { color: #555; margin: 0 0 22px; }
+
+  /* Home grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .saltcard {
+    background: #fff; border: 1px solid #d5d9de; border-radius: 10px;
+    padding: 16px 14px; text-align: center; cursor: pointer;
+    font-size: 1.15rem; font-weight: 600; font-family: Georgia, "Times New Roman", serif;
+    transition: box-shadow .12s, transform .12s, border-color .12s;
+  }
+  .saltcard:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.10); transform: translateY(-2px); }
+  .saltcard .tag { display:block; font-size: .72rem; font-weight: 400; color: #667; margin-top: 6px; font-family: "Segoe UI", sans-serif; }
+  .saltcard.done { border-color: #2e7d32; background: #f1f8f2; }
+  .saltcard.done .saltname { color: #2e7d32; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .donecount { font-size: .9rem; color: #555; margin: 0 0 14px; }
+  .chkwrap { margin-top: 10px; font-size: .8rem; color: #444; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .chkwrap input { width: 16px; height: 16px; cursor: pointer; accent-color: #2e7d32; }
+
+  /* Salt page */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .backbtn {
+    background: #fff; border: 1px solid #c6ccd2; border-radius: 8px; padding: 7px 14px;
+    cursor: pointer; font-size: .92rem;
+  }
+  .backbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .prelim { background: #fff; border: 1px solid #d5d9de; border-radius: 10px; padding: 14px 18px; max-width: 420px; }
+  .prelim p { margin: 4px 0; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; margin: 6px 0 14px; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; text-align: left; }
+  th { background: var(--head-bg); font-weight: 600; text-align: center; }
+  td.exp { width: 27%; }
+  td.inf { width: 25%; }
+
+  .note { font-size: .9rem; color: #444; font-style: italic; background: #eef1f4; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 10px 0 6px; }
+
+  .reporttable td { font-weight: 600; text-align: center; }
+  .hence { font-size: 1.05rem; }
+
+  @media print {
+    body { background: #fff; }
+    .topbar .backbtn { display: none; }
+    .saltcard, .grid { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="home">
+    <h1>Experiment No. 3 — Systematic qualitative analysis of simple inorganic salt</h1>
+    <p class="subtitle">Select a salt to see its full test tables (preliminary, acid radical, basic radical — confirmatory tests included; testing stops once a group is detected). Tick a salt as <em>done</em> to mark it complete.</p>
+    <p class="donecount" id="donecount"></p>
+    <div class="grid" id="saltgrid"></div>
+  </div>
+  <div id="saltview" style="display:none;"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------------------------------------------------------
+   Verbatim section definitions (Experiment / Observation / Inference)
+   Exactly as written in the manual pages (images 1-4).
+---------------------------------------------------------------- */
+const S = {
+  /* ---------- ACID RADICALS ---------- */
+  A1P: { title: "Detection of I group acid radical:", rows: [
+    { exp: "Salt + dil HCl.", obs: "Brisk effervescence takes place with the liberation of colourless gas(CO\u2082)", inf: "I group acid radical is present. May be CO\u2083\u00B2\u207B" },
+    { exp: "Pass the gas in to lime water, Ca(OH)\u2082.", obs: "Lime water turns milky(Due to the formation of CaCO\u2083).", inf: "CO\u2083\u00B2\u207B is confirmed" }
+  ]},
+  A1N: { title: "Detection of I group acid radical:", rows: [
+    { exp: "Salt + dil HCl.", obs: "No brisk effervescence takes place", inf: "I group acid radical is absent" }
+  ]},
+
+  A2CL: { title: "Detection of II group acid radical:", exp: "Salt +conc. H\u2082SO\u2084 in a dry test tube.", rows: [
+    { obs: "Colourless gas(HCl) is obtained which gives dense white fumes(NH\u2084Cl) with a glass rod dipped in ammonium hydroxide(NH\u2084OH).", inf: "II group acid radical is present. May be Cl\u207B" }
+  ]},
+  A2BR: { title: "Detection of II group acid radical:", exp: "Salt +conc. H\u2082SO\u2084 in a dry test tube.", rows: [
+    { obs: "Reddish brown fumes(Br\u2082) are formed with suffocating smell.", inf: "II group acid radical is present. May be Br\u207B" }
+  ]},
+  A2NO3: { title: "Detection of II group acid radical:", exp: "Salt +conc. H\u2082SO\u2084 in a dry test tube.", rows: [
+    { obs: "Reddish brown fumes(NO\u2082) are formed on heated with copper turnings.", inf: "II group acid radical is present. May be NO\u2083\u207B." }
+  ]},
+  A2N: { title: "Detection of II group acid radical:", exp: "Salt +conc. H\u2082SO\u2084 in a dry test tube.", rows: [
+    { obs: "No reaction takes place even on heating with copper turnings", inf: "II group acid radical is absent" }
+  ]},
+
+  ACCL: { title: "Confirmatory test for Cl\u207B (Chromyl chloride test):", mergeInf: "Cl\u207B is confirmed", rows: [
+    { exp: "Salt+ Potassium dichromate (K\u2082Cr\u2082O\u2087) crystals + conc. H\u2082SO\u2084, heat.", obs: "Reddish brown vapours(chromyl chloride,CrO\u2082Cl\u2082) are formed." },
+    { exp: "Pass the vapours in to NaOH solution", obs: "Yellow solution(sodium chromate, Na\u2082CrO\u2084)is formed" },
+    { exp: "To the yellow solution, add acetic acid and lead acetate.", obs: "Yellow precipitate (lead chromate,PbCrO\u2084) is formed" }
+  ]},
+  ACBR: { title: "Confirmatory test for Br\u207B (Chlorine water test) :", rows: [
+    { exp: "Salt solution + Chlorine water +Carbon tetrachloride,shake and allow to settle", obs: "Orange red globule is obtained.(Due to the dissolution of Br\u2082 in CCl\u2084)", inf: "Br\u207B is confirmed" }
+  ]},
+  ACAGCL: { title: "Silver nitrate test for Cl\u207B, Br\u207B radicals :", exp: "Salt solution + dil HNO\u2083 + silver nitrate solution", rows: [
+    { obs: "A curdy white precipitate(AgCl) is formed which is soluble in excess of NH\u2084OH.", inf: "Cl\u207B is confirmed" }
+  ]},
+  ACAGBR: { title: "Silver nitrate test for Cl\u207B, Br\u207B radicals :", exp: "Salt solution + dil HNO\u2083 + silver nitrate solution", rows: [
+    { obs: "A pale yellow precipitate(AgBr) is formed which is sparingly soluble in excess of NH\u2084OH.", inf: "Br\u207B is confirmed" }
+  ]},
+  ACNO3: { title: "Confirmatory test for NO\u2083\u207B (Brown ring test) :", rows: [
+    { exp: "Salt solution + Freshly prepared ferrous sulphate solution(equal volumes) + conc. H\u2082SO\u2084 along the inner sides of the test tube.", obs: "A brown ring(nitroso ferrous sulphate) is formed at the junction of two liquids.", inf: "NO\u2083\u207B is confirmed" }
+  ]},
+  A3: { title: "Detection of III group acid radical:", rows: [
+    { exp: "Salt solution + BaCl\u2082 Solution.", obs: "A white precipitate(BaSO\u2084) is formed which is insoluble in excess of dil.HCl.", inf: "III group acid radical is present. SO\u2084\u00B2\u207B is present and confirmed" }
+  ]},
+
+  /* ---------- BASIC RADICALS ---------- */
+  B0P: { title: "Detection of Zero group basic radical (NH\u2084\u207A)", exp: "Salt + NaOH solution, heat", rows: [
+    { obs: "Pungent smelling gas(NH\u2083) is evolved which gives dense white fumes(NH\u2084Cl) with a glass rod dipped in conc.HCl.", inf: "Zero group basic radical, NH\u2084\u207A is present." }
+  ]},
+  B0N: { title: "Detection of Zero group basic radical (NH\u2084\u207A)", exp: "Salt + NaOH solution, heat", rows: [
+    { obs: "No pungent smelling gas", inf: "Zero group basic radical, NH\u2084\u207A is absent" }
+  ]},
+  BCN: { title: "Confirmatory test for NH\u2084\u207A (Nessler's reagent test):", rows: [
+    { exp: "Original solution +Nessler's reagent(K\u2082[HgI\u2084]) + Excess of NaOH", obs: "A brown precipitate(HgI.HgO.NH\u2082) is formed", inf: "NH\u2084\u207A is confirmed" }
+  ]},
+
+  B1: { title: "Detection of I group basic radical:", rows: [
+    { exp: "Original solution + dil HCl", obs: "No precipitate", inf: "I group basic radical is absent" }
+  ]},
+  B2: { title: "Detection of II group basic radical :", rows: [
+    { exp: "Original solution + dil. HCl + H\u2082S", obs: "No precipitate.", inf: "II group basic radical is absent" }
+  ]},
+  B3P: { title: "Detection of III group basic radical:", exp: "Original solution + NH\u2084Cl(solid) + NH\u2084OH dropwise", rows: [
+    { obs: "A gelatinous white ppt.{Al(OH)\u2083}is formed.", inf: "III group basic radical is present May be Al\u00B3\u207A" }
+  ]},
+  B3N: { title: "Detection of III group basic radical:", exp: "Original solution + NH\u2084Cl(solid) + NH\u2084OH dropwise", rows: [
+    { obs: "If no precipitate", inf: "III group basic radical is absent." }
+  ]},
+  BCAL: { title: "Confirmatory test for Al\u00B3\u207A :", mergeInf: "Al\u00B3\u207A is confirmed", rows: [
+    { exp: "Original solution + NaOH solution dropwise", obs: "A white gelatinous ppt is formed which is soluble in excess of NaOH to form clear solution." },
+    { exp: "Clear solution + solid NH\u2084Cl, heat", obs: "Gelatinous white ppt reappears." }
+  ]},
+
+  B4ZN: { title: "Detection of IV group basic radical :", exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH(excess) + H\u2082S", rows: [
+    { obs: "A white ppt(ZnS) is formed.", inf: "IV group basic radical is present. May be Zn\u00B2\u207A" }
+  ]},
+  B4MN: { title: "Detection of IV group basic radical :", exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH(excess) + H\u2082S", rows: [
+    { obs: "A buff coloured ppt(MnS) is formed.", inf: "IV group basic radical is present. May be Mn\u00B2\u207A" }
+  ]},
+  B4N: { title: "Detection of IV group basic radical :", exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH(excess) + H\u2082S", rows: [
+    { obs: "No precipitate", inf: "IV group basic radical is absent." }
+  ]},
+  BCZN: { title: "Confirmatory tests for Zn\u00B2\u207A and Mn\u00B2\u207A :", rows: [
+    { exp: "Original solution + NaOH solution", obs: "A white ppt.{Zn(OH)\u2082} is formed which is soluble in excess of NaOH", inf: "Zn\u00B2\u207A is confirmed" }
+  ]},
+  BCMN: { title: "Confirmatory tests for Zn\u00B2\u207A and Mn\u00B2\u207A :", rows: [
+    { exp: "Original solution + NaOH solution", obs: "A white ppt.{Mn(OH)\u2082} is formed which turns brown{MnO\u2082} on exposure to air", inf: "Mn\u00B2\u207A is confirmed" },
+    { exp: "Salt + PbO\u2082 +conc.HNO\u2083 + water, heat and cool", obs: "Pink coloured supernatant liquid(permanganic acid,HMnO\u2084 on lead nitrate) is formed.", inf: "Mn\u00B2\u207A is confirmed" }
+  ]},
+
+  B5P: { title: "Detection of V group basic radical :", exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH(excess) + (NH\u2084)\u2082CO\u2083", rows: [
+    { obs: "A white ppt is formed. (BaCO\u2083/CaCO\u2083/SrCO\u2083)", inf: "V group basic radical is present May be Ba\u00B2\u207A, Ca\u00B2\u207A or Sr\u00B2\u207A" }
+  ]},
+  B5N: { title: "Detection of V group basic radical :", exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH(excess) + (NH\u2084)\u2082CO\u2083", rows: [
+    { obs: "No precipitate", inf: "Vgroup basic radical is absent." }
+  ]},
+  BCBA: { title: "Confirmatory test for Ba\u00B2\u207A, Ca\u00B2\u207A or Sr\u00B2\u207A :", rows: [
+    { exp: "Original solution + dil acetic acid + K\u2082CrO\u2084 solution", obs: "Yellow ppt(BaCrO\u2084) is formed", inf: "Ba\u00B2\u207A is confirmed" },
+    { exp: "A paste of salt made with concHCl is exposed to the non-luminous flame through Pt wire.", obs: "Apple green colour is imparted", inf: "Ba\u00B2\u207A is confirmed" }
+  ]},
+  BCSR: { title: "Confirmatory test for Ba\u00B2\u207A, Ca\u00B2\u207A or Sr\u00B2\u207A :", rows: [
+    { exp: "Original solution +(NH\u2084)\u2082SO\u2084 solution", obs: "White precipitate(SrSO\u2084) is formed", inf: "Sr\u00B2\u207A is confirmed" },
+    { exp: "A paste of salt made with concHCl is exposed to the non-luminous flame through Pt wire.", obs: "Crimson red colour is imparted", inf: "Sr\u00B2\u207A is confirmed" }
+  ]},
+  BCCA: { title: "Confirmatory test for Ba\u00B2\u207A, Ca\u00B2\u207A or Sr\u00B2\u207A :", rows: [
+    { exp: "Original solution + NH\u2084OH+ ammonium oxalate", obs: "White precipitate (calcium oxalate,CaC\u2082O\u2084) is formed", inf: "Ca\u00B2\u207A is confirmed" },
+    { exp: "A paste of salt made with concHCl is exposed to the non-luminous flame through Pt wire.", obs: "Brick red colour is imparted", inf: "Ca\u00B2\u207A is confirmed" }
+  ]},
+  B6: { title: "Detection of VI group basic radical :", rows: [
+    { exp: "Original solution + NH\u2084Cl (solid) + NH\u2084OH +Na\u2082HPO\u2084(disodium hydrogen phosphate)", obs: "A white ppt is formed {magnesium ammonium phosphate,Mg(NH\u2084)PO\u2084}", inf: "VI group basic radical is present. Mg\u00B2\u207A is present and confirmed" }
+  ]}
+};
+
+/* ---------------------------------------------------------------
+   The 13 salts, in image-5 order. Each has its pre-prepared test
+   sequence; tests after the detected group are skipped.
+---------------------------------------------------------------- */
+const SALTS = [
+  { name: "NH\u2084Br", tag: "Basic: NH\u2084\u207A \u00B7 Acid: Br\u207B",
+    acid: ["A1N", "A2BR", "ACBR", "ACAGBR"],
+    basic: ["B0P", "BCN"],
+    basicNote: "skipNH4", report: { acid: "Br\u207B", basic: "NH\u2084\u207A" } },
+
+  { name: "NH\u2084Cl", tag: "Basic: NH\u2084\u207A \u00B7 Acid: Cl\u207B",
+    acid: ["A1N", "A2CL", "ACCL", "ACAGCL"],
+    basic: ["B0P", "BCN"],
+    basicNote: "skipNH4", report: { acid: "Cl\u207B", basic: "NH\u2084\u207A" } },
+
+  { name: "Al\u2082(SO\u2084)\u2083", tag: "Basic: Al\u00B3\u207A \u00B7 Acid: SO\u2084\u00B2\u207B",
+    acid: ["A1N", "A2N", "A3"],
+    basic: ["B0N", "B1", "B2", "B3P", "BCAL"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "SO\u2084\u00B2\u207B", basic: "Al\u00B3\u207A" } },
+
+  { name: "MnSO\u2084", tag: "Basic: Mn\u00B2\u207A \u00B7 Acid: SO\u2084\u00B2\u207B",
+    acid: ["A1N", "A2N", "A3"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4MN", "BCMN"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "SO\u2084\u00B2\u207B", basic: "Mn\u00B2\u207A" } },
+
+  { name: "ZnSO\u2084", tag: "Basic: Zn\u00B2\u207A \u00B7 Acid: SO\u2084\u00B2\u207B",
+    acid: ["A1N", "A2N", "A3"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4ZN", "BCZN"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "SO\u2084\u00B2\u207B", basic: "Zn\u00B2\u207A" } },
+
+  { name: "ZnCO\u2083", tag: "Basic: Zn\u00B2\u207A \u00B7 Acid: CO\u2083\u00B2\u207B",
+    acid: ["A1P"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4ZN", "BCZN"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "CO\u2083\u00B2\u207B", basic: "Zn\u00B2\u207A" } },
+
+  { name: "CaCO\u2083", tag: "Basic: Ca\u00B2\u207A \u00B7 Acid: CO\u2083\u00B2\u207B",
+    acid: ["A1P"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5P", "BCCA"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "CO\u2083\u00B2\u207B", basic: "Ca\u00B2\u207A" } },
+
+  { name: "BaCl\u2082", tag: "Basic: Ba\u00B2\u207A \u00B7 Acid: Cl\u207B",
+    acid: ["A1N", "A2CL", "ACCL", "ACAGCL"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5P", "BCBA"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "Cl\u207B", basic: "Ba\u00B2\u207A" } },
+
+  { name: "Ba(NO\u2083)\u2082", tag: "Basic: Ba\u00B2\u207A \u00B7 Acid: NO\u2083\u207B",
+    acid: ["A1N", "A2NO3", "ACNO3"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5P", "BCBA"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "NO\u2083\u207B", basic: "Ba\u00B2\u207A" } },
+
+  { name: "Sr(NO\u2083)\u2082", tag: "Basic: Sr\u00B2\u207A \u00B7 Acid: NO\u2083\u207B",
+    acid: ["A1N", "A2NO3", "ACNO3"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5P", "BCSR"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "NO\u2083\u207B", basic: "Sr\u00B2\u207A" } },
+
+  { name: "SrCl\u2082", tag: "Basic: Sr\u00B2\u207A \u00B7 Acid: Cl\u207B",
+    acid: ["A1N", "A2CL", "ACCL", "ACAGCL"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5P", "BCSR"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "Cl\u207B", basic: "Sr\u00B2\u207A" } },
+
+  { name: "MgSO\u2084", tag: "Basic: Mg\u00B2\u207A \u00B7 Acid: SO\u2084\u00B2\u207B",
+    acid: ["A1N", "A2N", "A3"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5N", "B6"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "SO\u2084\u00B2\u207B", basic: "Mg\u00B2\u207A" } },
+
+  { name: "MgCO\u2083", tag: "Basic: Mg\u00B2\u207A \u00B7 Acid: CO\u2083\u00B2\u207B",
+    acid: ["A1P"],
+    basic: ["B0N", "B1", "B2", "B3N", "B4N", "B5N", "B6"],
+    acidNote: "skipDone", basicNote: "skipDone", report: { acid: "CO\u2083\u00B2\u207B", basic: "Mg\u00B2\u207A" } }
+];
+
+/* ---------------------------------------------------------------
+   Preliminary observations, configured per salt (in SALTS order):
+   State: Crystalline/Amorphous solid, Colour: White/Pale pink,
+   Solubility: Water/Dil. HCl — the option that matches each salt.
+---------------------------------------------------------------- */
+const PRELIM = [
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // NH4Br
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // NH4Cl
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // Al2(SO4)3
+  { state: "Crystalline solid", colour: "Pale pink", sol: "Water" },     // MnSO4 (pale pink)
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // ZnSO4
+  { state: "Amorphous solid",   colour: "White",     sol: "Dil. HCl" },  // ZnCO3
+  { state: "Amorphous solid",   colour: "White",     sol: "Dil. HCl" },  // CaCO3
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // BaCl2
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // Ba(NO3)2
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // Sr(NO3)2
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // SrCl2
+  { state: "Crystalline solid", colour: "White",     sol: "Water" },     // MgSO4
+  { state: "Amorphous solid",   colour: "White",     sol: "Dil. HCl" }   // MgCO3
+];
+
+/* ---------------------------------------------------------------
+   Rendering helpers
+---------------------------------------------------------------- */
+function esc(s) { return s; } /* content is authored, trusted */
+
+function sectionHTML(id) {
+  const sec = S[id];
+  let h = '<h3 class="sectitle">' + esc(sec.title) + "</h3>\n";
+  h += "<table>\n";
+  h += "<tr><th>Experiment</th><th>Observation</th><th>Inference</th></tr>\n";
+  const n = sec.rows.length;
+  sec.rows.forEach(function (row, i) {
+    h += "<tr>";
+    /* Experiment cell */
+    if (row.exp) {
+      h += '<td class="exp">' + esc(row.exp) + "</td>";
+    } else if (sec.exp) {
+      if (i === 0) h += '<td class="exp" rowspan="' + n + '">' + esc(sec.exp) + "</td>";
+    }
+    /* Observation cell */
+    h += "<td>" + esc(row.obs) + "</td>";
+    /* Inference cell */
+    if (sec.mergeInf) {
+      if (i === 0) h += '<td class="inf" rowspan="' + n + '">' + esc(sec.mergeInf) + "</td>";
+    } else {
+      h += "<td>" + esc(row.inf || "") + "</td>";
+    }
+    h += "</tr>\n";
+  });
+  h += "</table>\n";
+  return h;
+}
+
+const NOTES = {
+  skipDone: "All remaining group tests are skipped \u2014 the group has already been detected and confirmed.",
+  skipNH4: "Basic radical groups I\u2013VI are skipped \u2014 NH\u2084\u207A (Zero group) is already detected and confirmed."
+};
+
+function renderSalt(idx) {
+  const salt = SALTS[idx];
+  const v = document.getElementById("saltview");
+
+  let h = '<div class="topbar"><button class="backbtn" onclick="showHome()">&larr; Back to salt list</button></div>';
+  h += "<h1>Test tables: " + salt.name + "</h1>";
+  h += '<p class="subtitle">Only the tests relevant to this salt are shown; testing stops once a group is detected.</p>';
+
+  /* Preliminary tests (state/colour/solubility configured for this salt) */
+  const p = PRELIM[idx];
+  h += '<div class="prelim"><h3 class="sectitle" style="margin-top:0;">Preliminary tests:</h3>';
+  h += "<p>State: " + p.state + "</p>";
+  h += "<p>Colour: " + p.colour + "</p>";
+  h += "<p>Solubility: " + p.sol + "</p></div>";
+
+  /* Acid radical */
+  h += '<h2 class="major">Detection of acid radical:</h2>';
+  salt.acid.forEach(function (id) { h += sectionHTML(id); });
+  if (salt.acidNote) h += '<p class="note">' + NOTES[salt.acidNote] + "</p>";
+
+  /* Basic radical */
+  h += '<h2 class="major">Detection of basic radical</h2>';
+  salt.basic.forEach(function (id) { h += sectionHTML(id); });
+  if (salt.basicNote) h += '<p class="note">' + NOTES[salt.basicNote] + "</p>";
+
+  /* Report */
+  h += '<h3 class="sectitle">Report: The given inorganic salt contains:</h3>';
+  h += '<table class="reporttable" style="max-width:420px;"><tr><th>Acid radical</th><th>Basic radical</th></tr>';
+  h += "<tr><td>" + salt.report.acid + "</td><td>" + salt.report.basic + "</td></tr></table>";
+  h += '<p class="hence">Hence, the given salt is <strong>' + salt.name + "</strong>.</p>";
+
+  v.innerHTML = h;
+  document.getElementById("home").style.display = "none";
+  v.style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function showHome() {
+  document.getElementById("saltview").style.display = "none";
+  document.getElementById("home").style.display = "block";
+  location.hash = "";
+  window.scrollTo(0, 0);
+}
+
+/* Build the home grid (13 salts, image-5 order), with done-checkboxes
+   persisted in localStorage */
+const DONE_KEY = "saltAnalysisDone";
+function getDone() {
+  try { return JSON.parse(localStorage.getItem(DONE_KEY)) || {}; } catch (e) { return {}; }
+}
+function setDone(i, val) {
+  const d = getDone(); d[i] = val;
+  localStorage.setItem(DONE_KEY, JSON.stringify(d));
+}
+function refreshDoneCount() {
+  const done = getDone();
+  const n = SALTS.filter(function (s, i) { return done[i]; }).length;
+  document.getElementById("donecount").textContent = n + " of " + SALTS.length + " salts marked done";
+}
+(function buildGrid() {
+  const grid = document.getElementById("saltgrid");
+  const done = getDone();
+  SALTS.forEach(function (s, i) {
+    const card = document.createElement("button");
+    card.className = "saltcard" + (done[i] ? " done" : "");
+    card.innerHTML = '<span class="saltname">' + s.name + '</span><span class="tag">' + s.tag + "</span>"
+      + '<span class="chkwrap"><input type="checkbox" id="chk' + i + '" ' + (done[i] ? "checked" : "") + '><label for="chk' + i + '"> Done</label></span>';
+    card.addEventListener("click", function (e) {
+      if (e.target.closest(".chkwrap")) return; /* checkbox clicks stay on home */
+      location.hash = "salt=" + i;
+      renderSalt(i);
+    });
+    grid.appendChild(card);
+    card.querySelector("input").addEventListener("change", function (e) {
+      setDone(i, e.target.checked);
+      card.classList.toggle("done", e.target.checked);
+      refreshDoneCount();
+    });
+  });
+  refreshDoneCount();
+})();
+
+/* Deep link support: #salt=N */
+window.addEventListener("hashchange", function () {
+  const m = location.hash.match(/^#salt=(\d+)$/);
+  if (m) renderSalt(parseInt(m[1], 10));
+  else showHome();
+});
+const initial = location.hash.match(/^#salt=(\d+)$/);
+if (initial) renderSalt(parseInt(initial[1], 10));
+</script>
+</body>
+</html>
